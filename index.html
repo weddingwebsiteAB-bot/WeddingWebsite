@@ -1964,6 +1964,40 @@ header.nav {
     height: 40px;
   }
 }
+
+  /* Gentle wedding entrance transitions (desktop and mobile). */
+  @keyframes weddingFadeIn {
+    from { opacity: 0.12; }
+    to { opacity: 1; }
+  }
+
+  @keyframes weddingRiseIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-content {
+      animation: weddingFadeIn 0.8s ease-out both;
+    }
+
+    .wedding-reveal-pending {
+      opacity: 0;
+    }
+
+    .wedding-reveal-active {
+      animation: weddingRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+
+    /* Never hide a control or a navigation destination from keyboard users. */
+    .wedding-reveal-pending:focus-within {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
   </style>
 </head>
 <body>
@@ -2202,12 +2236,12 @@ header.nav {
                 <tr><td>Congressman Roy Gonzales</td><td>Mrs. Mylene Gonzales</td></tr>
                 <tr><td>Mayor Eric Africa</td><td>Mrs. Rowena Sombrano-Africa</td></tr>
                 <tr><td>Mr. Carlos Bautista</td><td>Mrs. Juliet Bautista</td></tr>
-                <tr><td>Mr. Ernesto Factoriza</td><td>Mrs. Riza Banaticla</td></tr>
+                <tr><td>Mr. Ernesto Factoriza</td><td>Mrs. Rizz Banaticla</td></tr>
                 <tr><td>Mr. Rodirick Garcia</td><td>Mrs. Love Gonzales</td></tr>
-                <tr><td>Mr. Neil Asido</td><td>Mrs. Maria Liza Casa</td></tr>
-                <tr><td>Mr. Reden Noveno</td><td>Mrs. Barbara Camil Tolentino</td></tr>
+                <tr><td>Mr. Neil Asido</td><td>Mrs. Liza Casa</td></tr>
+                <tr><td>Mr. Reden Noveno</td><td>Mrs. Barbara Tolentino</td></tr>
                 <tr><td>Mr. Servillano Rocamora</td><td>Mrs. Carmela Rocamora</td></tr>
-                <tr><td>Mr. Dionisio Lago</td><td>Mrs. Jeannette Alarcon-Lago</td></tr>
+                <tr><td>Mr. Donie Lago</td><td>Mrs. Jean Lago</td></tr>
                 <tr><td>Mr. Sherwin Mantuano</td><td>Mrs. May Ann Mantuano</td></tr>
                 <tr><td>Mr. Jaime Recaña</td><td>Ms. Apple Jimenez-Sebastian</td></tr>
               </tbody>
@@ -2230,9 +2264,9 @@ header.nav {
 
           <div class="ent-card">
             <div class="role">Groomsmen &amp; Bridesmaids</div>
-            <div class="entourage-pair"><span>Beau Mikal Factoriza</span><span>Jessca Joyce Katigbak</span></div>
-            <div class="entourage-pair"><span>Jose Villanueva Jr.</span><span>Rona Kris Lindo-Ranara</span></div>
-            <div class="entourage-pair"><span>Miguel Alfonso Concillado</span><span>Mutya Camille Manigbas</span></div>
+            <div class="entourage-pair"><span>Miko Factoriza</span><span>Jessca Joyce Katigbak</span></div>
+            <div class="entourage-pair"><span>Jhie Villanueva</span><span>Rona Kris Lindo-Ranara</span></div>
+            <div class="entourage-pair"><span>Miguel Concillado</span><span>Mutya Camille Manigbas</span></div>
           </div>
 
           <div class="ent-card bearer-card">
@@ -2242,7 +2276,7 @@ header.nav {
             </div>
             <div class="bearer-group">
               <div class="role">Coin Bearers</div>
-              <div class="entourage-pair"><span>Jaydee Theodore Factoriza</span><span>Louisa Jade Factoriza</span></div>
+              <div class="entourage-pair"><span>JD Factoriza</span><span>LJ Factoriza</span></div>
             </div>
             <div class="bearer-group">
               <div class="role">Bible Bearer</div>
@@ -2562,6 +2596,64 @@ Formal suits in shades of green or yellow, paired with a coordinating tie.</p>
           });
         }
       }
+    })();
+  </script>
+
+  <script>
+    /* Scroll entrances are independent of the website's music and RSVP logic. */
+    (function () {
+      if (!('IntersectionObserver' in window) ||
+          !window.matchMedia ||
+          !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+      var groups = document.querySelectorAll([
+        '#countdown-section > .wrap',
+        '#story > .wrap > .center',
+        '#story .story-row',
+        '#details > .wrap > .center',
+        '#details .venue-row',
+        '#details .details-note',
+        '#timeline > .wrap',
+        '#entourage > .wrap > .eyebrow',
+        '#entourage > .wrap > h2',
+        '#entourage > .wrap > .ornament',
+        '#entourage .ent-card',
+        '#attire > .wrap > *',
+        '#gifts > .wrap',
+        '#reminders > .wrap > .eyebrow',
+        '#reminders > .wrap > h2',
+        '#reminders > .wrap > .ornament',
+        '#reminders .reminder-item',
+        '#rsvp > .wrap',
+        '#contact > .wrap'
+      ].join(','));
+
+      function show(element, animate) {
+        observer.unobserve(element);
+        element.classList.remove('wedding-reveal-pending');
+        if (animate) element.classList.add('wedding-reveal-active');
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) show(entry.target, true);
+        });
+      }, { threshold: 0 });
+
+      groups.forEach(function (element) {
+        /* Leave already-visible content alone, including deep-linked sections. */
+        if (element.getBoundingClientRect().top < window.innerHeight) return;
+        observer.observe(element);
+        element.classList.add('wedding-reveal-pending');
+        element.addEventListener('focusin', function () {
+          show(element, false);
+        });
+        element.addEventListener('animationend', function (event) {
+          if (event.target === element && event.animationName === 'weddingRiseIn') {
+            element.classList.remove('wedding-reveal-active');
+          }
+        });
+      });
     })();
   </script>
 </body>
