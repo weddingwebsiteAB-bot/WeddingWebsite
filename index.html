@@ -1964,6 +1964,171 @@ header.nav {
     height: 40px;
   }
 }
+
+
+  /* Wedding motion — light, once-only entrances; never changes layout. */
+  @keyframes weddingFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes weddingRiseIn {
+    from { opacity: 0.08; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes weddingPhotoIn {
+    from { opacity: 0.12; transform: translateY(10px) scale(0.975); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes weddingLineIn {
+    from { opacity: 0; transform: scaleX(0); }
+    to { opacity: 1; transform: scaleX(1); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Opening invitation: each line arrives in a short, elegant sequence. */
+    .hero::after {
+      animation: weddingFadeIn 1.05s ease-out;
+    }
+
+    .hero-content > * {
+      animation: weddingRiseIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .hero-content > :nth-child(1) { animation-delay: 0.03s; }
+    .hero-content > :nth-child(2) { animation-delay: 0.14s; }
+    .hero-content > :nth-child(3) { animation-delay: 0.25s; }
+    .hero-content > :nth-child(4) { animation-delay: 0.34s; }
+    .hero-content > :nth-child(5) { animation-delay: 0.43s; }
+    .hero-content > :nth-child(6) { animation-delay: 0.50s; }
+
+    /* Generic scroll entrances. Content is visible even if JS is unavailable. */
+    .wedding-reveal-active {
+      animation: weddingRiseIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--wedding-delay, 0ms) both;
+    }
+
+    .wedding-reveal-active.gift-qr,
+    .wedding-reveal-active .gift-qr {
+      animation-name: weddingFadeIn;
+    }
+
+    .wedding-reveal-active.attire-img {
+      animation-name: weddingPhotoIn;
+    }
+
+    /* Image and copy arrive together, with a slight offset in timing. */
+    .story-row.wedding-reveal-active,
+    .venue-row.wedding-reveal-active,
+    .timeline-list.wedding-reveal-active,
+    .attire-palette.wedding-reveal-active {
+      animation: none;
+    }
+
+    .story-row.wedding-reveal-active > .story-photo,
+    .venue-row.wedding-reveal-active > .venue-art {
+      animation: weddingPhotoIn 0.82s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .story-row.wedding-reveal-active > .story-copy,
+    .venue-row.wedding-reveal-active > .venue-copy {
+      animation: weddingRiseIn 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
+    }
+
+    /* The wedding timeline draws in, then the five moments arrive in order. */
+    .timeline-list.wedding-reveal-active::before {
+      transform-origin: left center;
+      animation: weddingLineIn 0.82s ease-out both;
+    }
+
+    .timeline-list.wedding-reveal-active > .event,
+    .attire-palette.wedding-reveal-active .attire-swatch {
+      animation: weddingRiseIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .timeline-list.wedding-reveal-active > :nth-child(2),
+    .attire-palette.wedding-reveal-active .attire-swatch:nth-child(2) { animation-delay: 0.09s; }
+    .timeline-list.wedding-reveal-active > :nth-child(3),
+    .attire-palette.wedding-reveal-active .attire-swatch:nth-child(3) { animation-delay: 0.18s; }
+    .timeline-list.wedding-reveal-active > :nth-child(4),
+    .attire-palette.wedding-reveal-active .attire-swatch:nth-child(4) { animation-delay: 0.27s; }
+    .timeline-list.wedding-reveal-active > :nth-child(5) { animation-delay: 0.36s; }
+
+    /* Gentle navigation and form feedback; no changes to submission logic. */
+    .links a {
+      transition: color 0.22s ease;
+    }
+
+    .wedding-rsvp-form input[type="text"],
+    .wedding-rsvp-form textarea {
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .rsvp-choice input {
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rsvp-choice input:checked::after {
+      animation: weddingFadeIn 0.2s ease-out;
+    }
+
+    .rsvp-submit, .toplink, .wedding-music .music-toggle {
+      transition: transform 0.2s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .rsvp-submit:not(:disabled):active,
+    .pill:active,
+    .toplink:active,
+    .wedding-music .music-toggle:active { transform: scale(0.97); }
+
+    .wedding-music .music-wave i {
+      transition: background-color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .rsvp-success:not([hidden]) {
+      animation: weddingRiseIn 0.55s ease-out;
+    }
+
+    .rsvp-submit-error:not([hidden]) {
+      animation: weddingFadeIn 0.25s ease-out;
+    }
+
+    /* Keyboard navigation and a quick tap always take priority over motion. */
+    .hero-content > *:focus-within,
+    .wedding-reveal-active:focus-within,
+    .wedding-reveal-active:focus-within > *,
+    .wedding-reveal-active:focus-within .attire-swatch {
+      animation: none !important;
+      opacity: 1;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .pill:hover, .rsvp-submit:not(:disabled):hover, .toplink:hover {
+      box-shadow: 0 5px 16px rgba(98, 107, 53, 0.16);
+      transform: translateY(-2px);
+    }
+    .wedding-music .music-toggle:hover {
+      transform: scale(1.04);
+    }
+    .attire-swatch-dot {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .attire-swatch:hover .attire-swatch-dot {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 12px rgba(65, 69, 45, 0.14);
+    }
+  }
+
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .links.open {
+      animation: weddingRiseIn 0.28s ease-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
   </style>
 </head>
 <body>
@@ -2202,12 +2367,12 @@ header.nav {
                 <tr><td>Congressman Roy Gonzales</td><td>Mrs. Mylene Gonzales</td></tr>
                 <tr><td>Mayor Eric Africa</td><td>Mrs. Rowena Sombrano-Africa</td></tr>
                 <tr><td>Mr. Carlos Bautista</td><td>Mrs. Juliet Bautista</td></tr>
-                <tr><td>Mr. Ernesto Factoriza</td><td>Mrs. Riza Banaticla</td></tr>
+                <tr><td>Mr. Ernesto Factoriza</td><td>Mrs. Rizz Banaticla</td></tr>
                 <tr><td>Mr. Rodirick Garcia</td><td>Mrs. Love Gonzales</td></tr>
-                <tr><td>Mr. Neil Asido</td><td>Mrs. Maria Liza Casa</td></tr>
-                <tr><td>Mr. Reden Noveno</td><td>Mrs. Barbara Camil Tolentino</td></tr>
+                <tr><td>Mr. Neil Asido</td><td>Mrs. Liza Casa</td></tr>
+                <tr><td>Mr. Reden Noveno</td><td>Mrs. Barbara Tolentino</td></tr>
                 <tr><td>Mr. Servillano Rocamora</td><td>Mrs. Carmela Rocamora</td></tr>
-                <tr><td>Mr. Dionisio Lago</td><td>Mrs. Jeannette Alarcon-Lago</td></tr>
+                <tr><td>Mr. Donie Lago</td><td>Mrs. Jean Lago</td></tr>
                 <tr><td>Mr. Sherwin Mantuano</td><td>Mrs. May Ann Mantuano</td></tr>
                 <tr><td>Mr. Jaime Recaña</td><td>Ms. Apple Jimenez-Sebastian</td></tr>
               </tbody>
@@ -2230,9 +2395,9 @@ header.nav {
 
           <div class="ent-card">
             <div class="role">Groomsmen &amp; Bridesmaids</div>
-            <div class="entourage-pair"><span>Beau Mikal Factoriza</span><span>Jessca Joyce Katigbak</span></div>
-            <div class="entourage-pair"><span>Jose Villanueva Jr.</span><span>Rona Kris Lindo-Ranara</span></div>
-            <div class="entourage-pair"><span>Miguel Alfonso Concillado</span><span>Mutya Camille Manigbas</span></div>
+            <div class="entourage-pair"><span>Miko Factoriza</span><span>Jessca Joyce Katigbak</span></div>
+            <div class="entourage-pair"><span>Jhie Villanueva</span><span>Rona Kris Lindo-Ranara</span></div>
+            <div class="entourage-pair"><span>Miguel Concillado</span><span>Mutya Camille Manigbas</span></div>
           </div>
 
           <div class="ent-card bearer-card">
@@ -2242,7 +2407,7 @@ header.nav {
             </div>
             <div class="bearer-group">
               <div class="role">Coin Bearers</div>
-              <div class="entourage-pair"><span>Jaydee Theodore Factoriza</span><span>Louisa Jade Factoriza</span></div>
+              <div class="entourage-pair"><span>JD Factoriza</span><span>LJ Factoriza</span></div>
             </div>
             <div class="bearer-group">
               <div class="role">Bible Bearer</div>
@@ -2562,6 +2727,90 @@ Formal suits in shades of green or yellow, paired with a coordinating tie.</p>
           });
         }
       }
+    })();
+  </script>
+
+  <script>
+    /* Entrance effects are optional and independent from music and RSVP. */
+    (function () {
+      if (!('IntersectionObserver' in window) || !window.matchMedia) return;
+      var motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+      if (!motion.matches) return;
+
+      var groups = document.querySelectorAll([
+        '#countdown-section > .wrap > *',
+        '#story > .wrap > .center',
+        '#story .story-row',
+        '#details > .wrap > .center',
+        '#details .venue-row',
+        '#details .details-note',
+        '#timeline > .wrap > *',
+        '#entourage > .wrap > .eyebrow',
+        '#entourage > .wrap > h2',
+        '#entourage > .wrap > .ornament',
+        '#entourage .ent-card',
+        '#attire > .wrap > *',
+        '#gifts > .wrap > *',
+        '#reminders > .wrap > .eyebrow',
+        '#reminders > .wrap > h2',
+        '#reminders > .wrap > .ornament',
+        '#reminders .reminder-item',
+        '#rsvp .rsvp-card > :not([hidden])',
+        '#contact > .wrap > *',
+        'footer.footer'
+      ].join(','));
+
+      function clearMotion(element) {
+        element.classList.remove('wedding-reveal-active');
+        element.style.removeProperty('--wedding-delay');
+      }
+
+      function show(element, animate, delay) {
+        observer.unobserve(element);
+        if (!animate || !motion.matches) {
+          clearMotion(element);
+          return;
+        }
+        if (element.contains(document.activeElement)) return;
+
+        element.style.setProperty('--wedding-delay', delay + 'ms');
+        element.classList.add('wedding-reveal-active');
+
+        /* Clear fill modes, transforms and delays after every reveal. */
+        window.setTimeout(function () {
+          clearMotion(element);
+        }, 1250);
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        var sequence = 0;
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var delay = Math.min(sequence * 60, 180);
+          show(entry.target, true, delay);
+          sequence += 1;
+        });
+      }, { threshold: 0, rootMargin: '0px 0px 24px 0px' });
+
+      groups.forEach(function (element) {
+        /* No motion for content already on screen, including deep links. */
+        if (element.getBoundingClientRect().top < window.innerHeight) return;
+        observer.observe(element);
+        element.addEventListener('focusin', function () {
+          show(element, false, 0);
+        }, { once: true });
+        element.addEventListener('pointerdown', function () {
+          if (element.classList.contains('wedding-reveal-active')) clearMotion(element);
+        });
+      });
+
+      function onMotionChange() {
+        if (motion.matches) return;
+        observer.disconnect();
+        groups.forEach(clearMotion);
+      }
+      if (motion.addEventListener) motion.addEventListener('change', onMotionChange);
+      else if (motion.addListener) motion.addListener(onMotionChange);
     })();
   </script>
 </body>
